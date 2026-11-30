@@ -53,7 +53,7 @@
     }
     try{setTheme(localStorage.getItem('dinohud-theme')==='light');}catch{setTheme(false);}
     themeBtn.addEventListener('click',()=>setTheme(!light));
-    home=document.createElement('div');home.className='dino-home';home.hidden=true;
+    home=document.createElement('div');home.className='kz-modal dino-home';home.hidden=true;
     home.innerHTML='<section class="dino-home-box" role="dialog" aria-modal="true" aria-labelledby="dino-home-title"><div class="dino-home-top"><img src="img/favicon.png" alt=""><div><h1 id="dino-home-title">DinoHUD Studio 0.3</h1><p>Không gian thiết kế Minecraft · '+(gui?'GUI':'HUD')+'</p></div></div><div class="dino-home-actions"><button type="button" class="dino-home-action" data-dino-cmd="new"><strong>Tạo dự án</strong><span>Bắt đầu một thiết kế mới từ đầu.</span></button><button type="button" class="dino-home-action" data-dino-cmd="open"><strong>Mở dự án</strong><span>Tiếp tục chỉnh sửa thiết kế đã lưu.</span></button><button type="button" class="dino-home-action" data-dino-cmd="'+(gui?'templates':'hud-forge')+'"><strong>Kho mẫu</strong><span>Chọn mẫu có sẵn rồi tùy chỉnh theo ý bạn.</span></button><button type="button" class="dino-home-action" data-dino-cmd="mcp-connect"><strong>Kết nối AI</strong><span>Xem cấu hình MCP cục bộ của Studio.</span></button></div><div class="dino-home-foot"><span class="dino-home-note">Dựa trên KaizerHUD Studio · GPL-3.0</span><button type="button" class="primary-btn" data-dino-close>Tiếp tục thiết kế</button></div></section>';
     document.body.appendChild(home);
     homeBtn.addEventListener('click',openHome);
