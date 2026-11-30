@@ -1,0 +1,82 @@
+name: DinoHUD Windows Build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'DinoHUD-Cloud-Build-0.2.zip'
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: tomzangsad/KaizerHUD-Studio
+          ref: 30286d494418a969d38080b6e5a32edef1953cfe
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Extract patch
+        shell: pwsh
+        run: |
+          Expand-Archive -LiteralPath DinoHUD-Cloud-Build-0.2.zip -DestinationPath patch
+          Copy-Item patch/dinohud-vi upstream/dinohud-vi -Recurse
+      - name: Test and apply patch
+        shell: pwsh
+        run: |
+          Push-Location upstream/dinohud-vi
+          python -m unittest -v
+          if ($LASTEXITCODE -ne 0) { throw 'Patch tests failed' }
+          Pop-Location
+          python upstream/dinohud-vi/prepare_build.py upstream
+          if ($LASTEXITCODE -ne 0) { throw 'Patch failed' }
+      - name: Preserve corresponding GPL source
+        working-directory: upstream
+        shell: pwsh
+        run: |
+          Add-Content -Path README.md -Value "`n## DinoHUD modifications`nVietnamese UI and DinoHUD branding, 2026-11-30. GPL-3.0. Based on KaizerHUD Studio."
+          git add README.md ui src-tauri dinohud-vi
+          if ($LASTEXITCODE -ne 0) { throw 'git add failed' }
+          $tree = git write-tree
+          if ($LASTEXITCODE -ne 0) { throw 'git write-tree failed' }
+          git archive --format=zip --output=../DinoHUD-Studio-Source.zip $tree
+          if ($LASTEXITCODE -ne 0) { throw 'Source archive failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DinoHUD-Studio-Source
+          path: DinoHUD-Studio-Source.zip
+          if-no-files-found: error
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: upstream/src-tauri
+      - name: Rust tests
+        working-directory: upstream/src-tauri
+        run: cargo test --lib --locked
+      - name: Build Windows installer and portable
+        working-directory: upstream/src-tauri
+        run: npx --yes @tauri-apps/cli@2 build --bundles nsis
+      - name: Collect executables
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $setup = @(Get-ChildItem upstream/src-tauri/target/release/bundle/nsis/*-setup.exe -File)
+          if ($setup.Count -ne 1) { throw 'Expected exactly one installer' }
+          Copy-Item $setup[0].FullName dist/DinoHUD-Studio-Setup.exe
+          Copy-Item upstream/src-tauri/target/release/kaizerhud.exe dist/DinoHUD-Studio-Portable.exe
+          Get-FileHash dist/*.exe -Algorithm SHA256 | Format-Table -AutoSize | Out-String | Set-Content dist/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DinoHUD-Studio-Windows
+          path: dist/*
+          if-no-files-found: error
