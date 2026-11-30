@@ -1,0 +1,70 @@
+/* DinoHUD Studio 0.3 — editor chrome only, GPL-3.0 */
+:root {
+  --s-0:#101716; --s-1:#17201f; --s-2:#1c2826; --s-3:#202d2b;
+  --s-4:#2b3936; --s-5:#354743; --line:#101b19; --line-soft:#41534e;
+  --ink:#eff9f5; --ink-dim:#b9ccc5; --ink-faint:#9bb0a8;
+  --blue:#078878; --blue-hi:#64ddc4; --blue-soft:rgba(24,185,154,.19);
+  --blue-line:#45bcaa; --bg-input:#172321; --bg-selected:rgba(24,185,154,.20);
+  --ui-font:"Segoe UI Variable Text","Segoe UI",Arial,sans-serif;
+}
+body.dino-light {
+  --s-0:#dfe8e5; --s-1:#f4f8f6; --s-2:#edf4f1; --s-3:#ffffff;
+  --s-4:#e3eeea; --s-5:#d4e4de; --line:#c0d1ca; --line-soft:#b6cbc3;
+  --ink:#152b25; --ink-dim:#36564d; --ink-faint:#506d64;
+  --blue:#087d6a; --blue-hi:#096b59; --blue-soft:rgba(8,125,106,.13);
+  --blue-line:#168b75; --bg-input:#f5faf8; --bg-selected:#d1eae1;
+}
+body.kz-shell { color:var(--ink); }
+#titlebar { height:38px; }
+.tb-logo { width:28px;height:28px;margin:0 8px 0 10px; }
+.tb-app { color:var(--ink-dim); }
+.menu-trigger,.menu-pop>button,.menu-pop>.menu-link,.ob-label,.ob-zoom,.tb-title { font-size:13px; }
+.menu-pop { min-width:320px;background:var(--s-3);border-color:var(--line-soft); }
+.menu-pop>button,.menu-pop>.menu-link { min-height:32px;height:auto;padding:6px 10px;gap:16px; }
+#optionsbar { min-height:44px;height:auto;padding:6px 10px; }
+.primary-btn,.ghost-btn { font-size:13px;min-height:32px;border-radius:6px; }
+.primary-btn {background:var(--blue);border-color:var(--blue);color:#fff;}
+.primary-btn:hover { background:#087b6a;color:white; }
+.ghost-btn {border-color:var(--line-soft);}
+body.kz-shell input[type=text],body.kz-shell input[type=number],body.kz-shell select,body.kz-shell textarea {font-size:13px;border-color:var(--line-soft);}
+#toolstrip { width:100px;gap:3px;overflow-y:auto;overflow-x:hidden; }
+#toolstrip .tool { width:94px;height:29px;min-height:29px;justify-content:flex-start;gap:5px;padding:0 4px; color:var(--ink-dim); flex-shrink:0; }
+#toolstrip .tool svg { flex:0 0 16px;width:16px;height:16px; }
+#toolstrip .tool:hover {color:var(--ink);}
+#toolstrip .dino-tool-label {font-size:10.5px;line-height:1.15;text-align:left;min-width:0;white-space:normal;}
+#toolstrip .tool-sep {width:76px;background:var(--line-soft);flex-shrink:0;}
+#toolstrip .tool-flex {min-height:4px;}
+.doc-tabs {height:36px;}
+.doc-tab,.view-switch button,.doc-meta,.dock-tab {font-size:12.5px;}
+.dock-head {height:35px;}
+.dock-tab {padding:0 9px;}
+#dock .no-selection {color:var(--ink-dim);font-size:13px;}
+#dock .gs-props,#dock .properties-content {line-height:1.4;}
+#statusbar {min-height:25px;height:auto;}
+#statusbar .sb-item {font-size:11.5px;color:var(--ink-dim);}
+.dino-title-action {background:transparent;color:var(--ink-dim);border:1px solid var(--line-soft);border-radius:5px;margin:5px 3px;padding:0 7px;font:600 12px var(--ui-font);cursor:pointer;white-space:nowrap;}
+.dino-title-action:hover,.dino-title-action:focus-visible {color:var(--ink);border-color:var(--blue-line);}
+.dino-home { position:fixed;inset:0;z-index:4500;display:grid;place-items:center;background:rgba(4,15,12,.70);padding:20px;}
+.dino-home[hidden] {display:none;}
+.dino-home-box {width:min(660px,100%);max-height:90vh;overflow:auto;background:var(--s-3);color:var(--ink);border:1px solid var(--line-soft);border-radius:16px;padding:24px;box-shadow:0 18px 60px #0006;}
+.dino-home-top {display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+.dino-home-top img {width:68px;height:68px;object-fit:contain;}
+.dino-home-top h1 {font-size:24px;margin:0 0 5px;color:var(--ink);}
+.dino-home-top p,.dino-home-note {font-size:13px;line-height:1.5;color:var(--ink-dim);margin:0;}
+.dino-home-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.dino-home-action {display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:16px;background:var(--s-2);border:1px solid var(--line-soft);border-radius:9px;color:var(--ink);text-align:left;cursor:pointer;}
+.dino-home-action strong {font-size:15px;color:var(--ink);}
+.dino-home-action span {font-size:12px;color:var(--ink-dim);line-height:1.4;}
+.dino-home-action:hover,.dino-home-action:focus-visible {border-color:var(--blue-line);background:var(--s-4);}
+.dino-home-foot {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px;}
+.dino-home-note {font-size:12px;}
+body.dino-light .menu-trigger,body.dino-light .dock-tab,body.dino-light .tool {color:var(--ink-dim);}
+body.dino-light .menu-pop>button:hover,body.dino-light .menu-pop>.menu-link:hover {color:#fff;}
+body.dino-light #titlebar,body.dino-light #optionsbar,body.dino-light .dock-head,body.dino-light #statusbar {border-color:var(--line);}
+body.dino-light .kz-tip {background:#fff;color:#152b25;border-color:#a9c2b8;}
+body.dino-light .kz-tip kbd {color:#506d64;}
+body.dino-light .icon-btn.active,body.dino-light .btn-grid-toggle.active {color:#096b59!important;}
+body.dino-light .wc:hover {color:#152b25;background:var(--s-5);}
+body.dino-light .wc-close:hover {color:white;background:#c42b1c;}
+@media(max-width:1250px){#toolstrip{width:86px;}#toolstrip .tool{width:81px;}.dino-title-action{font-size:11px;padding:0 5px}.menu-trigger{padding:0 6px}.tb-app{display:none;}}
+@media(max-width:700px){.dino-home-actions{grid-template-columns:1fr;}}
