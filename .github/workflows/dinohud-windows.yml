@@ -6,6 +6,7 @@ on:
       - 'DinoHUD-Cloud-Build-0.2.zip'
       - '.github/workflows/dinohud-windows.yml'
       - 'dinohud-v03/**'
+      - 'dinohud-v04/**'
 permissions:
   contents: read
 jobs:
@@ -57,12 +58,34 @@ jobs:
             node --check "upstream/ui/js/$script"
             if ($LASTEXITCODE -ne 0) { throw "Invalid JavaScript: $script" }
           }
+      - name: Apply and test DinoHUD 0.4 Creative Studio
+        shell: pwsh
+        run: |
+          Copy-Item dinohud-v04 upstream/dinohud-v04 -Recurse
+          python upstream/dinohud-v04/apply_v04.py upstream
+          if ($LASTEXITCODE -ne 0) { throw 'DinoHUD 0.4 patch failed' }
+          node --check upstream/ui/js/creative.js
+          if ($LASTEXITCODE -ne 0) { throw 'Creative Studio syntax error' }
+          node --test upstream/dinohud-v04/pixel-core.test.cjs upstream/dinohud-v04/http-mcp.test.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Creative tests failed' }
+      - name: Package local MCP companion
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force mcp-dist/mcp-server,mcp-dist/dinohud-v04 | Out-Null
+          Copy-Item upstream/mcp-server/live_client.mjs mcp-dist/mcp-server/
+          Copy-Item upstream/dinohud-v04/http-mcp.mjs,upstream/dinohud-v04/HUONG-DAN.md mcp-dist/dinohud-v04/
+          Copy-Item upstream/LICENSE mcp-dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DinoHUD-Studio-0.4-MCP
+          path: mcp-dist/
+          if-no-files-found: error
       - name: Preserve corresponding GPL source
         working-directory: upstream
         shell: pwsh
         run: |
-          Add-Content -Path README.md -Value "`n## DinoHUD modifications`nVietnamese UI, DinoHUD branding and professional editor theme 0.3, 2026-11-30. GPL-3.0. Based on KaizerHUD Studio."
-          git add README.md ui src-tauri dinohud-vi dinohud-v03
+          Add-Content -Path README.md -Value "`n## DinoHUD modifications`nVietnamese UI, DinoHUD branding and professional editor theme 0.3 and Creative Studio 0.4, 2026-11-30. GPL-3.0. Based on KaizerHUD Studio."
+          git add README.md ui src-tauri dinohud-vi dinohud-v03 dinohud-v04
           if ($LASTEXITCODE -ne 0) { throw 'git add failed' }
           $tree = git write-tree
           if ($LASTEXITCODE -ne 0) { throw 'git write-tree failed' }
@@ -70,7 +93,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Source archive failed' }
       - uses: actions/upload-artifact@v4
         with:
-          name: DinoHUD-Studio-0.3-Source
+          name: DinoHUD-Studio-0.4-Source
           path: DinoHUD-Studio-Source.zip
           if-no-files-found: error
       - uses: Swatinem/rust-cache@v2
@@ -88,11 +111,11 @@ jobs:
           New-Item -ItemType Directory -Force dist | Out-Null
           $setup = @(Get-ChildItem upstream/src-tauri/target/release/bundle/nsis/*-setup.exe -File)
           if ($setup.Count -ne 1) { throw 'Expected exactly one installer' }
-          Copy-Item $setup[0].FullName dist/DinoHUD-Studio-0.3-Setup.exe
-          Copy-Item upstream/src-tauri/target/release/kaizerhud.exe dist/DinoHUD-Studio-0.3-Portable.exe
+          Copy-Item $setup[0].FullName dist/DinoHUD-Studio-0.4-Setup.exe
+          Copy-Item upstream/src-tauri/target/release/kaizerhud.exe dist/DinoHUD-Studio-0.4-Portable.exe
           Get-FileHash dist/*.exe -Algorithm SHA256 | Format-Table -AutoSize | Out-String | Set-Content dist/SHA256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: DinoHUD-Studio-0.3-Windows
+          name: DinoHUD-Studio-0.4-Windows
           path: dist/*
           if-no-files-found: error
