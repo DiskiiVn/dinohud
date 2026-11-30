@@ -132,7 +132,7 @@ update('ui/js/guistudio/gs_editor.js', lambda s: labels(swap(s, [
     ("No elements yet. Add one from the left toolbar, or ", "Chưa có thành phần. Thêm từ thanh công cụ bên trái hoặc "),
     ("element${n === 1 ? '' : 's'}", "thành phần"),
     ("group${ng === 1 ? '' : 's'}", "nhóm"),
-    ("GS.toast('Copied')", "GS.toast('Đã sao chép')") if "GS.toast('Copied')" in s else (" : 'Copied');", " : 'Đã sao chép');"),
+    (" : 'Copied');", " : 'Đã sao chép');"),
 ])))
 update('ui/js/mcp_live.js', lambda s: labels(swap(s, [
     ("AI MCP Live Bridge — click to view config or recent AI actions", "MCP AI — xem cấu hình và hoạt động gần đây"),
@@ -148,10 +148,10 @@ shutil.copyfile(HERE/'dinohud-pro.css', ROOT/'ui/css/dinohud-pro.css')
 shutil.copyfile(HERE/'dinohud-pro.js', ROOT/'ui/js/dinohud-pro.js')
 conf = ROOT/'src-tauri/tauri.conf.json'
 c = json.loads(conf.read_text(encoding='utf-8'))
-c['version'] = '0.3.0'
+c['version'] = '1.1.1'  # Internal installer version must exceed 0.2 build's upstream 1.1.0
 conf.write_text(json.dumps(c, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
-update('src-tauri/Cargo.toml', lambda s: swap(s, [('name = "kaizerhud"\nversion = "1.1.0"', 'name = "kaizerhud"\nversion = "0.3.0"')]))
-update('src-tauri/Cargo.lock', lambda s: swap(s, [('name = "kaizerhud"\nversion = "1.1.0"', 'name = "kaizerhud"\nversion = "0.3.0"')]))
+update('src-tauri/Cargo.toml', lambda s: swap(s, [('name = "kaizerhud"\nversion = "1.1.0"', 'name = "kaizerhud"\nversion = "1.1.1"')]))
+update('src-tauri/Cargo.lock', lambda s: swap(s, [('name = "kaizerhud"\nversion = "1.1.0"', 'name = "kaizerhud"\nversion = "1.1.1"')]))
 # Basic integrity checks, plus node --check and Rust tests in CI.
 for p in ('ui/index.html','ui/gui.html'):
     t = (ROOT/p).read_text(encoding='utf-8')
