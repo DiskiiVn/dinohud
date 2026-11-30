@@ -5,6 +5,7 @@ on:
     paths:
       - 'DinoHUD-Cloud-Build-0.2.zip'
       - '.github/workflows/dinohud-windows.yml'
+      - 'dinohud-v03/**'
 permissions:
   contents: read
 jobs:
@@ -45,12 +46,23 @@ jobs:
           Pop-Location
           python upstream/dinohud-vi/prepare_build.py upstream
           if ($LASTEXITCODE -ne 0) { throw 'Patch failed' }
+      - name: Apply and validate DinoHUD 0.3 UI
+        shell: pwsh
+        run: |
+          Copy-Item dinohud-v03 upstream/dinohud-v03 -Recurse
+          python upstream/dinohud-v03/apply_v03.py upstream
+          if ($LASTEXITCODE -ne 0) { throw 'DinoHUD 0.3 patch failed' }
+          $scripts = @('dinohud-pro.js','shell.js','app.js','controls.js','guistudio/gs_shell.js','guistudio/gs_editor.js','mcp_live.js')
+          foreach ($script in $scripts) {
+            node --check "upstream/ui/js/$script"
+            if ($LASTEXITCODE -ne 0) { throw "Invalid JavaScript: $script" }
+          }
       - name: Preserve corresponding GPL source
         working-directory: upstream
         shell: pwsh
         run: |
-          Add-Content -Path README.md -Value "`n## DinoHUD modifications`nVietnamese UI and DinoHUD branding, 2026-11-30. GPL-3.0. Based on KaizerHUD Studio."
-          git add README.md ui src-tauri dinohud-vi
+          Add-Content -Path README.md -Value "`n## DinoHUD modifications`nVietnamese UI, DinoHUD branding and professional editor theme 0.3, 2026-11-30. GPL-3.0. Based on KaizerHUD Studio."
+          git add README.md ui src-tauri dinohud-vi dinohud-v03
           if ($LASTEXITCODE -ne 0) { throw 'git add failed' }
           $tree = git write-tree
           if ($LASTEXITCODE -ne 0) { throw 'git write-tree failed' }
@@ -58,7 +70,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Source archive failed' }
       - uses: actions/upload-artifact@v4
         with:
-          name: DinoHUD-Studio-Source
+          name: DinoHUD-Studio-0.3-Source
           path: DinoHUD-Studio-Source.zip
           if-no-files-found: error
       - uses: Swatinem/rust-cache@v2
@@ -76,11 +88,11 @@ jobs:
           New-Item -ItemType Directory -Force dist | Out-Null
           $setup = @(Get-ChildItem upstream/src-tauri/target/release/bundle/nsis/*-setup.exe -File)
           if ($setup.Count -ne 1) { throw 'Expected exactly one installer' }
-          Copy-Item $setup[0].FullName dist/DinoHUD-Studio-Setup.exe
-          Copy-Item upstream/src-tauri/target/release/kaizerhud.exe dist/DinoHUD-Studio-Portable.exe
+          Copy-Item $setup[0].FullName dist/DinoHUD-Studio-0.3-Setup.exe
+          Copy-Item upstream/src-tauri/target/release/kaizerhud.exe dist/DinoHUD-Studio-0.3-Portable.exe
           Get-FileHash dist/*.exe -Algorithm SHA256 | Format-Table -AutoSize | Out-String | Set-Content dist/SHA256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: DinoHUD-Studio-Windows
+          name: DinoHUD-Studio-0.3-Windows
           path: dist/*
           if-no-files-found: error
