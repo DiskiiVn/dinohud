@@ -4,12 +4,16 @@ on:
   push:
     paths:
       - 'DinoHUD-Cloud-Build-0.2.zip'
+      - '.github/workflows/dinohud-windows.yml'
 permissions:
   contents: read
 jobs:
   windows:
     runs-on: windows-latest
     timeout-minutes: 60
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: 'utf-8'
     steps:
       - uses: actions/checkout@v4
         with:
